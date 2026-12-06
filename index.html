@@ -1,0 +1,429 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Kenya Transport Finder</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f6;color:#172c2a}
+
+header{background:#073e35;color:white;padding:19px 6%;display:flex;justify-content:space-between;align-items:center}
+
+.logo{font-size:21px;font-weight:800}
+
+.logo span{color:#8ee0ad}
+
+nav a{color:white;text-decoration:none;margin-left:20px;font-size:14px}
+
+.hero{background:#075346;color:white;padding:55px 7% 90px}
+
+.hero h1{font-size:clamp(30px,5vw,48px);max-width:650px;margin:0 0 15px}
+
+.hero p{color:#d4e9e1;line-height:1.6}
+
+.search{background:white;color:#18342e;padding:23px;border-radius:13px;margin:-52px auto 30px;position:relative;width:88%;max-width:1100px;box-shadow:0 8px 30px #173a3020}
+
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+label{font-size:12px;font-weight:bold;display:block;margin-bottom:8px}
+
+input,select{width:100%;padding:13px;border:1px solid #d7e1dc;border-radius:7px;background:white;font-size:14px}
+
+button{border:0;border-radius:7px;padding:13px 20px;background:#087d58;color:white;font-weight:bold;cursor:pointer}
+
+button:hover{background:#056747}
+
+.search button{width:100%;margin-top:16px}
+
+main{width:88%;max-width:1100px;margin:35px auto}
+
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+.section-title h2{font-size:23px}
+
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 35px}
+
+.mode{background:white;border:1px solid #e1e9e5;border-radius:10px;padding:20px;text-align:center;cursor:pointer}
+
+.mode.active{border:2px solid #07845d;background:#effaf4}
+
+.mode .emoji{font-size:28px}
+
+.mode strong{display:block;margin-top:9px}
+
+.mode small{color:#74837c}
+
+.results{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+
+.trip{background:white;border:1px solid #e0e9e4;border-radius:11px;padding:19px}
+
+.trip-top{display:flex;justify-content:space-between;gap:10px}
+
+.tag{font-size:11px;background:#e6f5ed;color:#08734e;padding:6px 9px;border-radius:20px}
+
+.times{display:flex;justify-content:space-between;align-items:center;margin:22px 0}
+
+.time{font-size:22px;font-weight:bold}
+
+.route-line{flex:1;margin:0 14px;border-top:2px dashed #b6c8bd;text-align:center;color:#72837a;font-size:11px}
+
+.price{font-weight:bold;font-size:19px}
+
+.muted{color:#75847d;font-size:13px}
+
+.tracker{background:#073e35;color:white;border-radius:13px;padding:26px;margin-top:35px}
+
+.tracker h2{margin-top:0}
+
+.map{height:230px;background:#dcebe1;border-radius:10px;margin-top:17px;position:relative;overflow:hidden;color:#164b3c}
+
+.map svg{width:100%;height:100%}
+
+.map-label{position:absolute;background:white;padding:7px 10px;border-radius:5px;font-size:12px;box-shadow:0 2px 6px #0002}
+
+.note{font-size:12px;color:#829088;margin-top:18px}
+
+footer{padding:30px;text-align:center;background:#e7efeb;color:#63766d;font-size:13px}
+
+@media(max-width:700px){
+
+ nav{display:none}
+
+ .fields{grid-template-columns:1fr 1fr}
+
+ .modes{grid-template-columns:1fr 1fr}
+
+ .results{grid-template-columns:1fr}
+
+ .hero{padding-top:40px}
+
+}
+
+@media(max-width:420px){.fields{grid-template-columns:1fr}}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div class="logo">🇰🇪 Kenya <span>Transport Finder</span></div>
+
+ <nav>
+
+  <a href="#search">Journey Search</a>
+
+  <a href="#tracking">Live Tracking</a>
+
+  <a href="#results">Routes</a>
+
+ </nav>
+
+</header>
+
+<section class="hero">
+
+ <h1>Find your next journey across Kenya.</h1>
+
+ <p>Compare matatus, buses, trains and flights. Find routes, departure times and travel information in one place.</p>
+
+</section>
+
+<section class="search" id="search">
+
+ <div class="fields">
+
+  <div>
+
+   <label>FROM</label>
+
+   <input id="from" list="cities" placeholder="e.g. Nairobi">
+
+  </div>
+
+  <div>
+
+   <label>TO</label>
+
+   <input id="to" list="cities" placeholder="e.g. Mombasa">
+
+  </div>
+
+  <div>
+
+   <label>TRAVEL DATE</label>
+
+   <input id="date" type="date">
+
+  </div>
+
+  <div>
+
+   <label>TRANSPORT</label>
+
+   <select id="transport">
+
+    <option value="All">All transport</option>
+
+    <option value="Matatu">Matatu</option>
+
+    <option value="Bus">Bus</option>
+
+    <option value="Train">Train</option>
+
+    <option value="Flight">Flight</option>
+
+   </select>
+
+  </div>
+
+ </div>
+
+ <datalist id="cities">
+
+  <option value="Nairobi"><option value="Mombasa">
+
+  <option value="Nakuru"><option value="Kisumu">
+
+  <option value="Eldoret"><option value="Naivasha">
+
+  <option value="Thika"><option value="Nyeri">
+
+  <option value="Malindi"><option value="Nanyuki">
+
+ </datalist>
+
+ <button onclick="searchTrips()">Search journeys →</button>
+
+</section>
+
+<main>
+
+ <div class="section-title">
+
+  <h2>Explore transport</h2>
+
+  <span class="muted">Across Kenya</span>
+
+ </div>
+
+ <div class="modes">
+
+  <div class="mode active" onclick="choose('All',this)">
+
+   <div class="emoji">🚐</div><strong>Matatus</strong><small>Local routes</small>
+
+  </div>
+
+  <div class="mode" onclick="choose('Bus',this)">
+
+   <div class="emoji">🚌</div><strong>Buses</strong><small>Intercity travel</small>
+
+  </div>
+
+  <div class="mode" onclick="choose('Train',this)">
+
+   <div class="emoji">🚆</div><strong>Trains</strong><small>Rail services</small>
+
+  </div>
+
+  <div class="mode" onclick="choose('Flight',this)">
+
+   <div class="emoji">✈️</div><strong>Flights</strong><small>Air travel</small>
+
+  </div>
+
+ </div>
+
+ <div class="section-title" id="results">
+
+  <h2>Journey results</h2>
+
+  <span class="muted" id="count">Sample journeys</span>
+
+ </div>
+
+ <div class="results" id="trips"></div>
+
+ <p class="note">Demonstration information only. Times and fares below are fictional examples, not live transport schedules or bookable services.</p>
+
+ <section class="tracker" id="tracking">
+
+  <h2>📍 Live transport tracking</h2>
+
+  <p>See transport vehicles and their journeys on a map as live GPS integrations become available.</p>
+
+  <div class="map">
+
+   <svg viewBox="0 0 600 230" preserveAspectRatio="none">
+
+    <path d="M-20 180 Q120 20 240 130 T620 35" fill="none" stroke="#a9cdb5" stroke-width="14"/>
+
+    <path d="M-20 180 Q120 20 240 130 T620 35" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>
+
+    <path d="M70 20 L190 220 M330 0 L390 230 M500 0 L450 220" stroke="#b8d5c1" stroke-width="3" fill="none"/>
+
+    <circle cx="155" cy="90" r="9" fill="#087d58"/>
+
+    <circle cx="390" cy="110" r="9" fill="#087d58"/>
+
+    <circle cx="155" cy="90" r="17" fill="none" stroke="#087d58" stroke-opacity=".3" stroke-width="3"/>
+
+   </svg>
+
+   <div class="map-label" style="left:19%;top:24%">Nairobi</div>
+
+   <div class="map-label" style="left:62%;top:43%">Route marker</div>
+
+  </div>
+
+  <p class="muted" style="color:#d4e9e1">Demo map illustration · Real GPS tracking will be connected in a later development stage.</p>
+
+ </section>
+
+</main>
+
+<footer>
+
+ Kenya Transport Finder · Connecting journeys across Kenya 🇰🇪
+
+</footer>
+
+<script>
+
+const journeys = [
+
+ {mode:"Bus",from:"Nairobi",to:"Mombasa",leave:"08:00",arrive:"16:00",price:1800,operator:"Example Express"},
+
+ {mode:"Train",from:"Nairobi",to:"Mombasa",leave:"08:00",arrive:"14:00",price:1500,operator:"Example Rail"},
+
+ {mode:"Flight",from:"Nairobi",to:"Mombasa",leave:"09:30",arrive:"10:35",price:8500,operator:"Example Air"},
+
+ {mode:"Matatu",from:"Nairobi",to:"Nakuru",leave:"07:00",arrive:"09:30",price:700,operator:"Example SACCO"},
+
+ {mode:"Bus",from:"Nairobi",to:"Kisumu",leave:"07:30",arrive:"14:00",price:1500,operator:"Example Coach"},
+
+ {mode:"Matatu",from:"Nairobi",to:"Thika",leave:"08:15",arrive:"09:15",price:200,operator:"Example Matatu"}
+
+];
+
+let selected="All";
+
+function render(list){
+
+ const area=document.getElementById("trips");
+
+ document.getElementById("count").textContent=list.length+" sample journeys";
+
+ area.innerHTML="";
+
+ if(!list.length){
+
+  area.innerHTML="<p>No matching sample journeys. Try another destination or transport type.</p>";
+
+  return;
+
+ }
+
+ list.forEach(t=>{
+
+  const card=document.createElement("article");
+
+  card.className="trip";
+
+  const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  card.innerHTML=`
+
+   <div class="trip-top">
+
+    <strong>${safe(t.mode)} · ${safe(t.operator)}</strong>
+
+    <span class="tag">DEMO DATA</span>
+
+   </div>
+
+   <div class="times">
+
+    <div><div class="time">${safe(t.leave)}</div><small>${safe(t.from)}</small></div>
+
+    <div class="route-line">Journey →</div>
+
+    <div><div class="time">${safe(t.arrive)}</div><small>${safe(t.to)}</small></div>
+
+   </div>
+
+   <div class="trip-top">
+
+    <span class="muted">Example fare</span>
+
+    <span class="price">KES ${Number(t.price).toLocaleString()}</span>
+
+   </div>`;
+
+  area.appendChild(card);
+
+ });
+
+}
+
+function searchTrips(){
+
+ const from=document.getElementById("from").value.trim().toLowerCase();
+
+ const to=document.getElementById("to").value.trim().toLowerCase();
+
+ const mode=document.getElementById("transport").value;
+
+ const list=journeys.filter(t=>
+
+  (!from||t.from.toLowerCase().includes(from)) &&
+
+  (!to||t.to.toLowerCase().includes(to)) &&
+
+  (mode==="All"||t.mode===mode)
+
+ );
+
+ render(list);
+
+ document.getElementById("results").scrollIntoView({behavior:"smooth"});
+
+}
+
+function choose(mode,el){
+
+ selected=mode;
+
+ document.querySelectorAll(".mode").forEach(x=>x.classList.remove("active"));
+
+ el.classList.add("active");
+
+ document.getElementById("transport").value=mode;
+
+ searchTrips();
+
+}
+
+render(journeys);
+
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
+
+</script>
+
+</body>
+
+</html>
