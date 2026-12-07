@@ -454,7 +454,7 @@ const routeTrips = allRouteTrips.filter(t =>
 const routeFares = fares.filter(f => f.route_id === route.id);
 
 // No schedule has ever been added for this route
-if (allRouteTrips.length === 0) {
+if (allRouteTrips.length === 0 && !travelDate) {
   list.push({
     mode: operator.type,
     from: origin.name,
