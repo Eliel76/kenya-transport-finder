@@ -443,7 +443,9 @@ console.log("Fares:", faresResult);
 
       if (from && !origin.name.toLowerCase().includes(from)) return;
       if (to && !destination.name.toLowerCase().includes(to)) return;
-      if (mode !== "All" && operator.type.toLowerCase() !== mode.toLowerCase()) return;
+      const operatorType = (operator.type || "").toLowerCase();
+
+if (mode !== "All" && operatorType !== mode.toLowerCase()) return;
 
       const allRouteTrips = trips.filter(t => t.route_id === route.id);
 
