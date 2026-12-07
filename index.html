@@ -304,6 +304,18 @@ footer{padding:30px;text-align:center;background:#e7efeb;color:#63766d;font-size
 
 <script>
 
+const SUPABASE_URL = "https://zamyxxubynvwxeyhryti.supabase.co/rest/v1/";
+
+const SUPABASE_KEY = "sb_publishable_c1mxkwYWFogbHahJov4v6Q_juHzN8kN";
+
+const supabase = window.supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY
+
+);
+
 const journeys = [
 
  {mode:"Bus",from:"Nairobi",to:"Mombasa",leave:"08:00",arrive:"16:00",price:1800,operator:"Example Express"},
@@ -320,81 +332,85 @@ const journeys = [
 
 ];
 
-let selected="All";
+function render(list) {
 
-function render(list){
+ const area = document.getElementById("trips");
 
- const area=document.getElementById("trips");
+ document.getElementById("count").textContent =
 
- document.getElementById("count").textContent=list.length+" sample journeys";
+   list.length + " sample journeys";
 
- area.innerHTML="";
+ area.innerHTML = "";
 
- if(!list.length){
+ if (!list.length) {
 
-  area.innerHTML="<p>No matching sample journeys. Try another destination or transport type.</p>";
+   area.innerHTML = "<p>No matching sample journeys.</p>";
 
-  return;
+   return;
 
  }
 
- list.forEach(t=>{
+ list.forEach(t => {
 
-  const card=document.createElement("article");
+   const card = document.createElement("article");
 
-  card.className="trip";
+   card.className = "trip";
 
-  const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+   const safe = s => String(s).replace(/[&<>"']/g,c=>({
 
-  card.innerHTML=`
+     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 
-   <div class="trip-top">
+   }[c]));
 
-    <strong>${safe(t.mode)} · ${safe(t.operator)}</strong>
+   card.innerHTML = `
 
-    <span class="tag">DEMO DATA</span>
+     <div class="trip-top">
 
-   </div>
+       <strong>${safe(t.mode)} · ${safe(t.operator)}</strong>
 
-   <div class="times">
+       <span class="tag">DEMO DATA</span>
 
-    <div><div class="time">${safe(t.leave)}</div><small>${safe(t.from)}</small></div>
+     </div>
 
-    <div class="route-line">Journey →</div>
+     <div class="times">
 
-    <div><div class="time">${safe(t.arrive)}</div><small>${safe(t.to)}</small></div>
+       <div><div class="time">${safe(t.leave)}</div><small>${safe(t.from)}</small></div>
 
-   </div>
+       <div class="route-line">Journey →</div>
 
-   <div class="trip-top">
+       <div><div class="time">${safe(t.arrive)}</div><small>${safe(t.to)}</small></div>
 
-    <span class="muted">Example fare</span>
+     </div>
 
-    <span class="price">KES ${Number(t.price).toLocaleString()}</span>
+     <div class="trip-top">
 
-   </div>`;
+       <span class="muted">Example fare</span>
 
-  area.appendChild(card);
+       <span class="price">KES ${Number(t.price).toLocaleString()}</span>
+
+     </div>`;
+
+   area.appendChild(card);
 
  });
 
 }
 
-function searchTrips(){
+function searchTrips() {
 
- const from=document.getElementById("from").value.trim().toLowerCase();
+ const from = document.getElementById("from").value.trim().toLowerCase();
 
- const to=document.getElementById("to").value.trim().toLowerCase();
+ const to = document.getElementById("to").value.trim().toLowerCase();
 
- const mode=document.getElementById("transport").value;
+ const mode = document.getElementById("transport").value;
 
- const list=journeys.filter(t=>
+ const list = journeys.filter(t =>
 
-  (!from||t.from.toLowerCase().includes(from)) &&
+   (!from || t.from.toLowerCase().includes(from)) &&
 
-  (!to||t.to.toLowerCase().includes(to)) &&
+   (!to || t.to.toLowerCase().includes(to)) &&
 
-  (mode==="All"||t.mode===mode)
+   (mode === "All" || t.mode === mode)
 
  );
 
@@ -404,23 +420,89 @@ function searchTrips(){
 
 }
 
-function choose(mode,el){
-
- selected=mode;
+function choose(mode, el) {
 
  document.querySelectorAll(".mode").forEach(x=>x.classList.remove("active"));
 
  el.classList.add("active");
 
- document.getElementById("transport").value=mode;
+ document.getElementById("transport").value = mode;
 
  searchTrips();
 
 }
 
+async function connectDatabase() {
+
+ const count = document.getElementById("count");
+
+ count.textContent = "Connecting to database...";
+
+ try {
+
+   const [placesResult, operatorsResult, routesResult] =
+
+     await Promise.all([
+
+       supabase.from("places").select("*"),
+
+       supabase.from("operators").select("*"),
+
+       supabase.from("routes").select("*")
+
+     ]);
+
+   if (placesResult.error) throw placesResult.error;
+
+   if (operatorsResult.error) throw operatorsResult.error;
+
+   if (routesResult.error) throw routesResult.error;
+
+   const places = placesResult.data || [];
+
+   const datalist = document.getElementById("cities");
+
+   datalist.innerHTML = "";
+
+   places.forEach(place => {
+
+     const name =
+
+       place.name || place.town || place.city || place.place_name;
+
+     if (name) {
+
+       const option = document.createElement("option");
+
+       option.value = name;
+
+       datalist.appendChild(option);
+
+     }
+
+   });
+
+   count.textContent =
+
+     "Database connected · " + places.length + " places loaded";
+
+ } catch (error) {
+
+   console.error("Supabase connection error:", error);
+
+   count.textContent = "Database connection needs checking";
+
+ }
+
+}
+
 render(journeys);
 
-document.getElementById("date").value=new Date().toISOString().slice(0,10);
+document.getElementById("date").value =
+
+  new Date().toISOString().slice(0,10);
+
+connectDatabase();
 
 </script>
 
