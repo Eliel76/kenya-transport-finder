@@ -396,7 +396,7 @@ async function searchTrips() {
   const from = document.getElementById("from").value.trim().toLowerCase();
   const to = document.getElementById("to").value.trim().toLowerCase();
   const mode = document.getElementById("transport").value;
-
+  const travelDate = document.getElementById("date").value;
   const results = document.getElementById("results");
 const tripsArea = document.getElementById("trips");
 
@@ -445,7 +445,10 @@ console.log("Fares:", faresResult);
       if (to && !destination.name.toLowerCase().includes(to)) return;
       if (mode !== "All" && operator.type.toLowerCase() !== mode.toLowerCase()) return;
 
-      const routeTrips = trips.filter(t => t.route_id === route.id);
+      const routeTrips = trips.filter(t =>
+  t.route_id === route.id &&
+  (!travelDate || t.travel_date === travelDate)
+);
       const routeFares = fares.filter(f => f.route_id === route.id);
 
       if (routeTrips.length === 0) {
