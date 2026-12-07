@@ -308,7 +308,7 @@ const SUPABASE_URL = "https://zamyxxubynvwxeyhryti.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_c1mxkwYWFogbHahJov4v6Q_juHzN8kN";
 
-const supabase = window.supabase.createClient(
+const sbClient = window.supabase.createClient(
 
   SUPABASE_URL,
 
@@ -444,11 +444,11 @@ async function connectDatabase() {
 
      await Promise.all([
 
-       supabase.from("places").select("*"),
+       sbClient.from("places").select("*"),
 
-       supabase.from("operators").select("*"),
+       sbClient.from("operators").select("*"),
 
-       supabase.from("routes").select("*")
+       sbClient.from("routes").select("*")
 
      ]);
 
