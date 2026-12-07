@@ -409,7 +409,11 @@ async function searchTrips() {
         sbClient.from("scheduled_trips").select("*"),
         sbClient.from("fares").select("*")
       ]);
-
+console.log("Routes:", routesResult);
+console.log("Places:", placesResult);
+console.log("Operators:", operatorsResult);
+console.log("Scheduled trips:", tripsResult);
+console.log("Fares:", faresResult);
     const errors = [
       routesResult.error,
       placesResult.error,
