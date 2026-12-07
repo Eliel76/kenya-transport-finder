@@ -444,7 +444,7 @@ console.log("Fares:", faresResult);
 
       if (from && !origin.name.toLowerCase().includes(from)) return;
       if (to && !destination.name.toLowerCase().includes(to)) return;
-      const operatorType = (operator.type || "").toLowerCase();
+      const operatorType = (operator.transport_type || "").toLowerCase();
       console.log("Selected transport:", mode);
 console.log("Database operator:", operator.name, operatorType);
 if (mode !== "All" && operatorType !== mode.toLowerCase()) return;
@@ -460,7 +460,7 @@ const routeFares = fares.filter(f => f.route_id === route.id);
 // No schedule has ever been added for this route
 if (allRouteTrips.length === 0 && !travelDate) {
   list.push({
-    mode: operator.type,
+    mode: operator.transport_type,
     from: origin.name,
     to: destination.name,
     operator: operator.name,
