@@ -398,7 +398,9 @@ async function searchTrips() {
   const mode = document.getElementById("transport").value;
 
   const results = document.getElementById("results");
-  results.innerHTML = "<p>Searching database...</p>";
+const tripsArea = document.getElementById("trips");
+
+tripsArea.innerHTML = "<p>Searching database...</p>";
 
   try {
     const [routesResult, placesResult, operatorsResult, tripsResult, faresResult] =
