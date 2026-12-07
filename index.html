@@ -337,7 +337,9 @@ function render(list) {
   const area = document.getElementById("trips");
   const count = document.getElementById("count");
 
+  if (count) {
   count.textContent = list.length + " database results";
+}
   area.innerHTML = "";
 
   if (!list.length) {
