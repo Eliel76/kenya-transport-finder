@@ -396,6 +396,7 @@ async function searchTrips() {
   const from = document.getElementById("from").value.trim().toLowerCase();
   const to = document.getElementById("to").value.trim().toLowerCase();
   const mode = document.getElementById("transport").value;
+  console.log("Selected transport:", mode);
   const travelDate = document.getElementById("date").value;
   const results = document.getElementById("results");
 const tripsArea = document.getElementById("trips");
