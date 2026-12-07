@@ -445,39 +445,50 @@ console.log("Fares:", faresResult);
       if (to && !destination.name.toLowerCase().includes(to)) return;
       if (mode !== "All" && operator.type.toLowerCase() !== mode.toLowerCase()) return;
 
-      const routeTrips = trips.filter(t =>
-  t.route_id === route.id &&
-  (!travelDate || t.travel_date === travelDate)
+      const allRouteTrips = trips.filter(t => t.route_id === route.id);
+
+const routeTrips = allRouteTrips.filter(t =>
+  !travelDate || t.travel_date === travelDate
 );
-      const routeFares = fares.filter(f => f.route_id === route.id);
 
-      if (routeTrips.length === 0) {
-        list.push({
-          mode: operator.type,
-          from: origin.name,
-          to: destination.name,
-          operator: operator.name,
-          leave: "Not available",
-          arrive: "Not available",
-          price: "Not available",
-          note: "Route listed — schedule not yet added."
-        });
-      } else {
-        routeTrips.forEach(trip => {
-          const fare = routeFares[0];
+const routeFares = fares.filter(f => f.route_id === route.id);
 
-          list.push({
-            mode: operator.type,
-            from: origin.name,
-            to: destination.name,
-            operator: operator.name,
-            leave: trip.departure_time || "Not available",
-            arrive: trip.arrival_time || "Not available",
-            price: fare ? `${fare.currency} ${fare.amount}` : "Not available",
-            note: fare ? "Database schedule and fare" : "Fare not yet added."
-          });
-        });
-      }
+// No schedule has ever been added for this route
+if (allRouteTrips.length === 0) {
+  list.push({
+    mode: operator.type,
+    from: origin.name,
+    to: destination.name,
+    operator: operator.name,
+    leave: "Not available",
+    arrive: "Not available",
+    price: "Not available",
+    note: "Route listed — schedule not yet added."
+  });
+}
+
+// Schedules exist, but none match the selected date
+else if (routeTrips.length === 0) {
+  return;
+}
+
+// Display matching scheduled trips
+else {
+  routeTrips.forEach(trip => {
+    const fare = routeFares[0];
+
+    list.push({
+      mode: operator.type,
+      from: origin.name,
+      to: destination.name,
+      operator: operator.name,
+      leave: trip.departure_time || "Not available",
+      arrive: trip.arrival_time || "Not available",
+      price: fare ? `${fare.currency} ${fare.amount}` : "Not available",
+      note: fare ? "Database schedule and fare" : "Fare not yet added."
+    });
+  });
+}
     });
 
     render(list);
