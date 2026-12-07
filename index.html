@@ -332,92 +332,151 @@ const journeys = [
 
 ];
 
+
 function render(list) {
+  const area = document.getElementById("trips");
+  const count = document.getElementById("count");
 
- const area = document.getElementById("trips");
+  count.textContent = list.length + " database results";
+  area.innerHTML = "";
 
- document.getElementById("count").textContent =
+  if (!list.length) {
+    area.innerHTML = "<p>No matching routes found in the database.</p>";
+    return;
+  }
 
-   list.length + " sample journeys";
+  list.forEach(t => {
+    const card = document.createElement("article");
+    card.className = "trip";
 
- area.innerHTML = "";
+    const safe = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
 
- if (!list.length) {
+    card.innerHTML = `
+      <div class="trip-top">
+        <strong>${safe(t.mode)} · ${safe(t.operator)}</strong>
+        <span class="tag">DATABASE</span>
+      </div>
 
-   area.innerHTML = "<p>No matching sample journeys.</p>";
+      <div class="times">
+        <div>
+          <div class="time">${safe(t.leave)}</div>
+          <small>${safe(t.from)}</small>
+        </div>
 
-   return;
+        <div class="route-line">Journey →</div>
 
- }
+        <div>
+          <div class="time">${safe(t.arrive)}</div>
+          <small>${safe(t.to)}</small>
+        </div>
+      </div>
 
- list.forEach(t => {
+      <div class="trip-top">
+        <span class="muted">Fare</span>
+        <span class="price">${safe(t.price || "Not provided")}</span>
+      </div>
 
-   const card = document.createElement("article");
+      <p class="muted">${safe(t.note || "")}</p>
+    `;
 
-   card.className = "trip";
-
-   const safe = s => String(s).replace(/[&<>"']/g,c=>({
-
-     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-
-   }[c]));
-
-   card.innerHTML = `
-
-     <div class="trip-top">
-
-       <strong>${safe(t.mode)} · ${safe(t.operator)}</strong>
-
-       <span class="tag">DEMO DATA</span>
-
-     </div>
-
-     <div class="times">
-
-       <div><div class="time">${safe(t.leave)}</div><small>${safe(t.from)}</small></div>
-
-       <div class="route-line">Journey →</div>
-
-       <div><div class="time">${safe(t.arrive)}</div><small>${safe(t.to)}</small></div>
-
-     </div>
-
-     <div class="trip-top">
-
-       <span class="muted">Example fare</span>
-
-       <span class="price">KES ${Number(t.price).toLocaleString()}</span>
-
-     </div>`;
-
-   area.appendChild(card);
-
- });
-
+    area.appendChild(card);
+  });
 }
 
-function searchTrips() {
 
- const from = document.getElementById("from").value.trim().toLowerCase();
+async function searchTrips() {
+  const from = document.getElementById("from").value.trim().toLowerCase();
+  const to = document.getElementById("to").value.trim().toLowerCase();
+  const mode = document.getElementById("transport").value;
 
- const to = document.getElementById("to").value.trim().toLowerCase();
+  const results = document.getElementById("results");
+  results.innerHTML = "<p>Searching database...</p>";
 
- const mode = document.getElementById("transport").value;
+  try {
+    const [routesResult, placesResult, operatorsResult, tripsResult, faresResult] =
+      await Promise.all([
+        sbClient.from("routes").select("*"),
+        sbClient.from("places").select("*"),
+        sbClient.from("operators").select("*"),
+        sbClient.from("scheduled_trips").select("*"),
+        sbClient.from("fares").select("*")
+      ]);
 
- const list = journeys.filter(t =>
+    const errors = [
+      routesResult.error,
+      placesResult.error,
+      operatorsResult.error,
+      tripsResult.error,
+      faresResult.error
+    ].filter(Boolean);
 
-   (!from || t.from.toLowerCase().includes(from)) &&
+    if (errors.length) throw errors[0];
 
-   (!to || t.to.toLowerCase().includes(to)) &&
+    const routes = routesResult.data || [];
+    const places = placesResult.data || [];
+    const operators = operatorsResult.data || [];
+    const trips = tripsResult.data || [];
+    const fares = faresResult.data || [];
 
-   (mode === "All" || t.mode === mode)
+    const list = [];
 
- );
+    routes.forEach(route => {
+      const origin = places.find(p => p.id === route.origin_id);
+      const destination = places.find(p => p.id === route.destination_id);
+      const operator = operators.find(o => o.id === route.operator_id);
 
- render(list);
+      if (!origin || !destination || !operator) return;
 
- document.getElementById("results").scrollIntoView({behavior:"smooth"});
+      if (from && !origin.name.toLowerCase().includes(from)) return;
+      if (to && !destination.name.toLowerCase().includes(to)) return;
+      if (mode !== "All" && operator.type.toLowerCase() !== mode.toLowerCase()) return;
 
+      const routeTrips = trips.filter(t => t.route_id === route.id);
+      const routeFares = fares.filter(f => f.route_id === route.id);
+
+      if (routeTrips.length === 0) {
+        list.push({
+          mode: operator.type,
+          from: origin.name,
+          to: destination.name,
+          operator: operator.name,
+          leave: "Not available",
+          arrive: "Not available",
+          price: "Not available",
+          note: "Route listed — schedule not yet added."
+        });
+      } else {
+        routeTrips.forEach(trip => {
+          const fare = routeFares[0];
+
+          list.push({
+            mode: operator.type,
+            from: origin.name,
+            to: destination.name,
+            operator: operator.name,
+            leave: trip.departure_time || "Not available",
+            arrive: trip.arrival_time || "Not available",
+            price: fare ? `${fare.currency} ${fare.amount}` : "Not available",
+            note: fare ? "Database schedule and fare" : "Fare not yet added."
+          });
+        });
+      }
+    });
+
+    render(list);
+
+  } catch (error) {
+    console.error("Search error:", error);
+    results.innerHTML = "<p>Search failed. Please check the database.</p>";
+  }
+
+  results.scrollIntoView({ behavior: "smooth" });
 }
 
 function choose(mode, el) {
