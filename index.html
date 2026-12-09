@@ -497,17 +497,29 @@ if (window.journeyStopMarkers) {
 window.journeyStopMarkers = [];
 
 // Show intermediate towns on the Nairobi–Mombasa route
-if (
-  (from.toLowerCase() === "nairobi" && to.toLowerCase() === "mombasa") ||
-  (from.toLowerCase() === "mombasa" && to.toLowerCase() === "nairobi")
-) {
-  const stops = [
+const routeStops = {
+  "nairobi-mombasa": [
     { name: "Nairobi", coords: [-1.2864, 36.8172] },
     { name: "Mtito Andei", coords: [-2.688, 38.167] },
     { name: "Voi", coords: [-3.396, 38.556] },
     { name: "Mombasa", coords: [-4.0435, 39.6682] }
-  ];
+  ],
 
+  "nairobi-nakuru": [
+    { name: "Nairobi", coords: [-1.2864, 36.8172] },
+    { name: "Naivasha", coords: [-0.7167, 36.4310] },
+    { name: "Elementaita", coords: [-0.4590, 36.2610] },
+    { name: "Gilgil", coords: [-0.4930, 36.3230] },
+    { name: "Nakuru", coords: [-0.3031, 36.0800] }
+  ]
+};
+
+const routeKey = `${from.toLowerCase()}-${to.toLowerCase()}`;
+const reverseKey = `${to.toLowerCase()}-${from.toLowerCase()}`;
+
+const stops = routeStops[routeKey] || routeStops[reverseKey];
+
+if (stops) {
   stops.forEach(stop => {
     const marker = L.marker(stop.coords)
       .addTo(map)
