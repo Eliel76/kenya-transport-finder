@@ -457,7 +457,24 @@ async function drawJourney(from, to) {
     if (!response.ok) throw new Error("Road routing request failed");
 
     const data = await response.json();
+const route = data.routes[0];
 
+const distanceKm = (route.distance / 1000).toFixed(1);
+
+const totalMinutes = Math.round(route.duration / 60);
+
+const hours = Math.floor(totalMinutes / 60);
+const minutes = totalMinutes % 60;
+
+const durationText = hours > 0
+  ? `${hours} hr ${minutes} min`
+  : `${minutes} min`;
+
+document.getElementById("routeInfo").innerHTML = `
+  <strong>${from} → ${to}</strong>
+  <p>Road distance: ${distanceKm} km</p>
+  <p>Estimated driving time: ${durationText}</p>
+`;
     if (data.code !== "Ok" || !data.routes.length) {
       throw new Error("No road route found");
     }
