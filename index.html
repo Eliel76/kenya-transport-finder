@@ -306,7 +306,18 @@ footer{padding:30px;text-align:center;background:#e7efeb;color:#63766d;font-size
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+let map;
+let markers = [];
 
+function initializeMap() {
+  map = L.map("map").setView([-0.0236, 37.9062], 6);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors"
+  }).addTo(map);
+}
+
+initializeMap();
 const SUPABASE_URL = "https://zamyxxubynvwxeyhryti.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_c1mxkwYWFogbHahJov4v6Q_juHzN8kN";
