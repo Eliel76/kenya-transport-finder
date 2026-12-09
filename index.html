@@ -489,7 +489,33 @@ document.getElementById("routeInfo").innerHTML = `
     map.fitBounds(window.routeLine.getBounds(), {
       padding: [30, 30]
     });
+// Remove markers from the previous search
+if (window.journeyStopMarkers) {
+  window.journeyStopMarkers.forEach(marker => map.removeLayer(marker));
+}
 
+window.journeyStopMarkers = [];
+
+// Show intermediate towns on the Nairobi–Mombasa route
+if (
+  (from.toLowerCase() === "nairobi" && to.toLowerCase() === "mombasa") ||
+  (from.toLowerCase() === "mombasa" && to.toLowerCase() === "nairobi")
+) {
+  const stops = [
+    { name: "Nairobi", coords: [-1.2864, 36.8172] },
+    { name: "Mtito Andei", coords: [-2.688, 38.167] },
+    { name: "Voi", coords: [-3.396, 38.556] },
+    { name: "Mombasa", coords: [-4.0435, 39.6682] }
+  ];
+
+  stops.forEach(stop => {
+    const marker = L.marker(stop.coords)
+      .addTo(map)
+      .bindPopup(stop.name);
+
+    window.journeyStopMarkers.push(marker);
+  });
+}
     console.log("Road route successfully displayed.");
 
   } catch (error) {
