@@ -531,7 +531,14 @@ if (stopsError) {
     });
   }
 }
+// Zoom map to show all route stops
+if (window.journeyStopMarkers.length > 0) {
+  const stopGroup = L.featureGroup(window.journeyStopMarkers);
 
+  map.fitBounds(stopGroup.getBounds(), {
+    padding: [40, 40]
+  });
+}
     console.log("Road route successfully displayed.");
 
   } catch (error) {
