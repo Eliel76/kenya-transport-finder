@@ -447,11 +447,43 @@ async function drawJourney(from, to, routeId) {
     return;
   }
 
+  // Load route stops and their place coordinates
+  const { data: stops, error: stopsError } = await sbClient
+    .from("stops")
+    .select("*")
+    .eq("route_id", routeId)
+    .order("stop_order", { ascending: true });
+
+  if (stopsError) {
+    console.error("Stops loading error:", stopsError);
+  }
+
+  const { data: places, error: placesError } = await sbClient
+    .from("places")
+    .select("id, name, county, latitude, longitude");
+
+  if (placesError) {
+    console.error("Places loading error:", placesError);
+  }
+
   try {
-    const url =
-      `https://router.project-osrm.org/route/v1/driving/` +
-      `${start[1]},${start[0]};${end[1]},${end[0]}` +
-      `?overview=full&geometries=geojson`;
+    
+const routeCoordinates = stops && !stopsError && places && !placesError
+  ? stops
+      .map(stop => places.find(p => String(p.id) === String(stop.place_id)))
+      .filter(place => place && place.latitude != null && place.longitude != null)
+      .map(place => `${Number(place.longitude)},${Number(place.latitude)}`)
+  : [];
+
+const waypoints = routeCoordinates.length >= 2
+  ? routeCoordinates.join(";")
+  : `${start[1]},${start[0]};${end[1]},${end[0]}`;
+
+const url =
+  `https://router.project-osrm.org/route/v1/driving/` +
+  `${waypoints}` +
+  `?overview=full&geometries=geojson`;
+
 
     const response = await fetch(url);
     if (!response.ok) throw new Error("Road routing request failed");
@@ -491,19 +523,12 @@ if (window.journeyStopMarkers) {
 }
 
 window.journeyStopMarkers = [];
-// Load route stops from Supabase
-const { data: stops, error: stopsError } = await sbClient
-  .from("stops")
-  .select("*")
-  .eq("route_id", routeId)
-  .order("stop_order", { ascending: true });
+
 
 if (stopsError) {
   console.error("Stops loading error:", stopsError);
 } else {
-  const { data: places, error: placesError } = await sbClient
-    .from("places")
-    .select("id, name, county, latitude, longitude");
+  
 console.log("Places loaded:", places);
  if (!placesError && stops) {
   document.getElementById("routeInfo").innerHTML = `
