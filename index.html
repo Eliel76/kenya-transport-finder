@@ -249,7 +249,14 @@ footer{padding:30px;text-align:center;background:#e7efeb;color:#63766d;font-size
   </div>
 
  </div>
+ <div class="section-title">
+  <h2>Transport operators</h2>
+  <span class="muted">Available providers</span>
+ </div>
 
+ <div id="operatorDirectory">
+  <p class="muted">Loading transport operators...</p>
+ </div>
  <div class="section-title" id="results">
 
   <h2>Journey results</h2>
@@ -702,7 +709,47 @@ if (list.length > 0) {
 
   results.scrollIntoView({ behavior: "smooth" });
 }
+async function loadOperators() {
+  const container = document.getElementById("operatorDirectory");
 
+  try {
+    const { data, error } = await sbClient
+      .from("operators")
+      .select("id, name, transport_type")
+      .order("name");
+
+    if (error) throw error;
+
+    container.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      container.textContent = "No operators listed yet.";
+      return;
+    }
+
+    data.forEach(operator => {
+      const card = document.createElement("div");
+      card.style.padding = "15px";
+      card.style.marginBottom = "10px";
+      card.style.border = "1px solid #ddd";
+      card.style.borderRadius = "10px";
+
+      const name = document.createElement("h3");
+      name.textContent = operator.name;
+
+      const type = document.createElement("p");
+      type.textContent = "Transport type: " + operator.transport_type;
+
+      card.appendChild(name);
+      card.appendChild(type);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Operator loading error:", error);
+    container.textContent = "Could not load transport operators.";
+  }
+}
 function choose(mode, el) {
 
  document.querySelectorAll(".mode").forEach(x=>x.classList.remove("active"));
@@ -786,7 +833,7 @@ document.getElementById("date").value =
   new Date().toISOString().slice(0,10);
 
 connectDatabase();
-
+loadOperators();
 </script>
 
 </body>
