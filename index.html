@@ -715,7 +715,7 @@ async function loadOperators() {
   try {
     const { data, error } = await sbClient
       .from("operators")
-      .select("id, name, transport_type")
+      .select("id, name, transport_type, phone, email, website")
       .order("name");
 
     if (error) throw error;
@@ -741,8 +741,27 @@ async function loadOperators() {
       type.textContent = "Transport type: " + operator.transport_type;
 
       card.appendChild(name);
-      card.appendChild(type);
-      container.appendChild(card);
+card.appendChild(type);
+
+if (operator.phone) {
+  const phone = document.createElement("p");
+  phone.textContent = "Phone: " + operator.phone;
+  card.appendChild(phone);
+}
+
+if (operator.email) {
+  const email = document.createElement("p");
+  email.textContent = "Email: " + operator.email;
+  card.appendChild(email);
+}
+
+if (operator.website) {
+  const website = document.createElement("p");
+  website.textContent = "Website: " + operator.website;
+  card.appendChild(website);
+}
+
+container.appendChild(card);
     });
 
   } catch (error) {
