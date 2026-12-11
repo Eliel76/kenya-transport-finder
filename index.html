@@ -507,7 +507,7 @@ if (stopsError) {
 } else {
   const { data: places, error: placesError } = await sbClient
     .from("places")
-    .select("id, name, latitude, longitude");
+    .select("id, name, county, latitude, longitude");
 
   if (placesError) {
     console.error("Places loading error:", placesError);
