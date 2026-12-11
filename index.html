@@ -715,7 +715,7 @@ async function loadOperators() {
   try {
     const { data, error } = await sbClient
       .from("operators")
-      .select("id, name, transport_type, phone, email, website")
+      .select("id, name, transport_type, phone, email, website, service_areas")
       .order("name");
 
     if (error) throw error;
@@ -760,7 +760,11 @@ if (operator.website) {
   website.textContent = "Website: " + operator.website;
   card.appendChild(website);
 }
-
+if (operator.service_areas) {
+  const areas = document.createElement("p");
+  areas.textContent = "Service areas: " + operator.service_areas;
+  card.appendChild(areas);
+}
 container.appendChild(card);
     });
 
