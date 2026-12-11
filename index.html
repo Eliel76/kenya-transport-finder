@@ -473,11 +473,7 @@ const durationText = hours > 0
   ? `${hours} hr ${minutes} min`
   : `${minutes} min`;
 
-document.getElementById("routeInfo").innerHTML = `
-  <strong>${from} → ${to}</strong>
-  <p>Road distance: ${distanceKm} km</p>
-  <p>Estimated driving time: ${durationText}</p>
-`;
+
 
     window.routeLine = L.geoJSON(data.routes[0].geometry, {
       style: {
@@ -509,6 +505,14 @@ if (stopsError) {
     .from("places")
     .select("id, name, county, latitude, longitude");
 console.log("Places loaded:", places);
+ if (!placesError && stops) {
+  document.getElementById("routeInfo").innerHTML = `
+    <strong>${from} → ${to}</strong>
+    <p>Road distance: ${distanceKm} km</p>
+    <p>Estimated driving time: ${durationText}</p>
+    <p>Intermediate stops: ${Math.max(0, stops.length - 2)}</p>
+  `;
+}
   if (placesError) {
     console.error("Places loading error:", placesError);
   } else {
