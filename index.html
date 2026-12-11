@@ -715,7 +715,7 @@ async function loadOperators() {
   try {
     const { data, error } = await sbClient
       .from("operators")
-      .select("id, name, transport_type, phone, email, website, service_areas")
+      .select("id, name, transport_type, phone, email, website, service_areas, verification_status")
       .order("name");
 
     if (error) throw error;
@@ -741,6 +741,20 @@ async function loadOperators() {
       type.textContent = "Transport type: " + operator.transport_type;
 
       card.appendChild(name);
+     const status = document.createElement("p");
+
+if (operator.verification_status === "verified") {
+  status.textContent = "✓ Verified operator";
+  status.style.color = "green";
+} else if (operator.verification_status === "pending") {
+  status.textContent = "Verification pending";
+  status.style.color = "orange";
+} else {
+  status.textContent = "Demonstration record";
+  status.style.color = "gray";
+}
+
+card.appendChild(status);
 card.appendChild(type);
 
 if (operator.phone) {
