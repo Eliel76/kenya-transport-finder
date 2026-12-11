@@ -525,7 +525,11 @@ if (stopsError) {
         Number(place.longitude)
       ])
         .addTo(map)
-        .bindPopup(stop.name || place.name);
+        .bindPopup(
+  `<strong>${stop.name || place.name}</strong><br>
+   County: ${place.county || "Not specified"}<br>
+   Stop number: ${stop.stop_order}`
+);
 
       window.journeyStopMarkers.push(marker);
     });
