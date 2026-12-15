@@ -191,7 +191,12 @@ footer{padding:30px;text-align:center;background:#e7efeb;color:#63766d;font-size
    </select>
 
   </div>
-
+  <div>
+   <label>OPERATOR</label>
+   <select id="journeyOperator" onchange="searchTrips()">
+    <option value="All">All operators</option>
+   </select>
+  </div>
  </div>
 
  <datalist id="cities">
@@ -642,6 +647,22 @@ console.log("Fares:", faresResult);
     const routes = routesResult.data || [];
     const places = placesResult.data || [];
     const operators = operatorsResult.data || [];
+   const operatorSelect = document.getElementById("journeyOperator");
+
+if (operatorSelect) {
+  const selectedOperator = operatorSelect.value;
+
+  operatorSelect.innerHTML = '<option value="All">All operators</option>';
+
+  operators.forEach(operator => {
+    const option = document.createElement("option");
+    option.value = operator.id;
+    option.textContent = operator.name;
+    operatorSelect.appendChild(option);
+  });
+
+  operatorSelect.value = selectedOperator;
+}
     const trips = tripsResult.data || [];
     const fares = faresResult.data || [];
 
@@ -651,7 +672,12 @@ console.log("Fares:", faresResult);
       const origin = places.find(p => p.id === route.origin_id);
       const destination = places.find(p => p.id === route.destination_id);
       const operator = operators.find(o => o.id === route.operator_id);
+const selectedOperator = document.getElementById("journeyOperator")?.value || "All";
 
+if (selectedOperator !== "All" &&
+    String(operator?.id) !== String(selectedOperator)) {
+  return;
+}
       if (!origin || !destination || !operator) return;
 
       if (from && !origin.name.toLowerCase().includes(from)) return;
