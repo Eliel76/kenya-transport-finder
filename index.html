@@ -403,7 +403,16 @@ function render(list) {
     area.innerHTML = "<p>No matching routes found in the database.</p>";
     return;
   }
-
+if (list.length === 0) {
+  tripsArea.innerHTML = `
+    <div style="padding:20px; text-align:center; border:1px solid #ddd; border-radius:10px;">
+      <h3>No journeys found</h3>
+      <p>Sorry, no matching journeys are available.</p>
+      <p>Try changing your towns, travel date, transport type or operator.</p>
+    </div>
+  `;
+  return;
+}
   list.forEach(t => {
     const card = document.createElement("article");
     card.className = "trip";
