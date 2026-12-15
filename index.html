@@ -259,6 +259,13 @@ footer{padding:30px;text-align:center;background:#e7efeb;color:#63766d;font-size
   placeholder="Search transport operators..."
   style="width:100%; padding:12px; margin:12px 0; border:1px solid #ccc; border-radius:8px;"
 >
+ <select id="operatorStatusFilter"
+  style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ccc; border-radius:8px;">
+  <option value="all">All operators</option>
+  <option value="verified">Verified operators</option>
+  <option value="pending">Verification pending</option>
+  <option value="demo">Demonstration records</option>
+</select>
  <div id="operatorDirectory">
   <p class="muted">Loading transport operators...</p>
  </div>
@@ -718,7 +725,7 @@ if (list.length > 0) {
 async function loadOperators() {
   const container = document.getElementById("operatorDirectory");
   const searchInput = document.getElementById("operatorSearch");
-
+  const statusFilter = document.getElementById("operatorStatusFilter");
   try {
     const { data, error } = await sbClient
       .from("operators")
@@ -736,14 +743,21 @@ async function loadOperators() {
       container.innerHTML = "";
 
       const filtered = data.filter(operator => {
-        const searchable = [
-          operator.name,
-          operator.transport_type,
-          operator.service_areas
-        ].join(" ").toLowerCase();
+  const searchable = [
+    operator.name,
+    operator.transport_type,
+    operator.service_areas
+  ].join(" ").toLowerCase();
 
-        return searchable.includes(searchText.toLowerCase());
-      });
+  const matchesSearch = searchable.includes(searchText.toLowerCase());
+
+  const matchesStatus =
+    !statusFilter ||
+    statusFilter.value === "all" ||
+    operator.verification_status === statusFilter.value;
+
+  return matchesSearch && matchesStatus;
+});
 
       if (filtered.length === 0) {
         container.textContent = "No matching operators found.";
@@ -815,7 +829,11 @@ async function loadOperators() {
         renderOperators(searchInput.value.trim());
       });
     }
-
+  if (statusFilter) {
+  statusFilter.addEventListener("change", () => {
+    renderOperators(searchInput ? searchInput.value.trim() : "");
+  });
+}
   } catch (error) {
     console.error("Operator loading error:", error);
     container.textContent = "Could not load transport operators.";
