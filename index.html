@@ -253,7 +253,12 @@ footer{padding:30px;text-align:center;background:#e7efeb;color:#63766d;font-size
   <h2>Transport operators</h2>
   <span class="muted">Available providers</span>
  </div>
-
+<input
+  type="text"
+  id="operatorSearch"
+  placeholder="Search transport operators..."
+  style="width:100%; padding:12px; margin:12px 0; border:1px solid #ccc; border-radius:8px;"
+>
  <div id="operatorDirectory">
   <p class="muted">Loading transport operators...</p>
  </div>
@@ -709,8 +714,10 @@ if (list.length > 0) {
 
   results.scrollIntoView({ behavior: "smooth" });
 }
+
 async function loadOperators() {
   const container = document.getElementById("operatorDirectory");
+  const searchInput = document.getElementById("operatorSearch");
 
   try {
     const { data, error } = await sbClient
@@ -720,73 +727,101 @@ async function loadOperators() {
 
     if (error) throw error;
 
-    container.innerHTML = "";
-
     if (!data || data.length === 0) {
       container.textContent = "No operators listed yet.";
       return;
     }
 
-    data.forEach(operator => {
-      const card = document.createElement("div");
-      card.style.padding = "15px";
-      card.style.marginBottom = "10px";
-      card.style.border = "1px solid #ddd";
-      card.style.borderRadius = "10px";
+    function renderOperators(searchText = "") {
+      container.innerHTML = "";
 
-      const name = document.createElement("h3");
-      name.textContent = operator.name;
+      const filtered = data.filter(operator => {
+        const searchable = [
+          operator.name,
+          operator.transport_type,
+          operator.service_areas
+        ].join(" ").toLowerCase();
 
-      const type = document.createElement("p");
-      type.textContent = "Transport type: " + operator.transport_type;
+        return searchable.includes(searchText.toLowerCase());
+      });
 
-      card.appendChild(name);
-     const status = document.createElement("p");
+      if (filtered.length === 0) {
+        container.textContent = "No matching operators found.";
+        return;
+      }
 
-if (operator.verification_status === "verified") {
-  status.textContent = "✓ Verified operator";
-  status.style.color = "green";
-} else if (operator.verification_status === "pending") {
-  status.textContent = "Verification pending";
-  status.style.color = "orange";
-} else {
-  status.textContent = "Demonstration record";
-  status.style.color = "gray";
-}
+      filtered.forEach(operator => {
+        const card = document.createElement("div");
+        card.style.padding = "15px";
+        card.style.marginBottom = "10px";
+        card.style.border = "1px solid #ddd";
+        card.style.borderRadius = "10px";
 
-card.appendChild(status);
-card.appendChild(type);
+        const name = document.createElement("h3");
+        name.textContent = operator.name;
+        card.appendChild(name);
 
-if (operator.phone) {
-  const phone = document.createElement("p");
-  phone.textContent = "Phone: " + operator.phone;
-  card.appendChild(phone);
-}
+        const status = document.createElement("p");
 
-if (operator.email) {
-  const email = document.createElement("p");
-  email.textContent = "Email: " + operator.email;
-  card.appendChild(email);
-}
+        if (operator.verification_status === "verified") {
+          status.textContent = "✓ Verified operator";
+          status.style.color = "green";
+        } else if (operator.verification_status === "pending") {
+          status.textContent = "Verification pending";
+          status.style.color = "orange";
+        } else {
+          status.textContent = "Demonstration record";
+          status.style.color = "gray";
+        }
 
-if (operator.website) {
-  const website = document.createElement("p");
-  website.textContent = "Website: " + operator.website;
-  card.appendChild(website);
-}
-if (operator.service_areas) {
-  const areas = document.createElement("p");
-  areas.textContent = "Service areas: " + operator.service_areas;
-  card.appendChild(areas);
-}
-container.appendChild(card);
-    });
+        card.appendChild(status);
+
+        const type = document.createElement("p");
+        type.textContent = "Transport type: " + operator.transport_type;
+        card.appendChild(type);
+
+        if (operator.phone) {
+          const phone = document.createElement("p");
+          phone.textContent = "Phone: " + operator.phone;
+          card.appendChild(phone);
+        }
+
+        if (operator.email) {
+          const email = document.createElement("p");
+          email.textContent = "Email: " + operator.email;
+          card.appendChild(email);
+        }
+
+        if (operator.website) {
+          const website = document.createElement("p");
+          website.textContent = "Website: " + operator.website;
+          card.appendChild(website);
+        }
+
+        if (operator.service_areas) {
+          const areas = document.createElement("p");
+          areas.textContent = "Service areas: " + operator.service_areas;
+          card.appendChild(areas);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    renderOperators();
+
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        renderOperators(searchInput.value.trim());
+      });
+    }
 
   } catch (error) {
     console.error("Operator loading error:", error);
     container.textContent = "Could not load transport operators.";
   }
 }
+
 function choose(mode, el) {
 
  document.querySelectorAll(".mode").forEach(x=>x.classList.remove("active"));
