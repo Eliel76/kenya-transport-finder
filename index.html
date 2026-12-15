@@ -910,7 +910,19 @@ async function connectDatabase() {
    if (routesResult.error) throw routesResult.error;
 
    const places = placesResult.data || [];
+const operators = operatorsResult.data || [];
+const operatorSelect = document.getElementById("journeyOperator");
 
+if (operatorSelect) {
+  operatorSelect.innerHTML = '<option value="All">All operators</option>';
+
+  operators.forEach(operator => {
+    const option = document.createElement("option");
+    option.value = operator.id;
+    option.textContent = operator.name;
+    operatorSelect.appendChild(option);
+  });
+}
    const datalist = document.getElementById("cities");
 
    datalist.innerHTML = "";
