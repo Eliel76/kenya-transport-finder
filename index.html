@@ -424,11 +424,21 @@ if (!list.length) {
     card.innerHTML = `
       <div class="trip-top">
         <strong>${safe(t.mode)} · ${safe(t.operator)}</strong>
-<span class="tag">${safe(
+<span class="tag" style="background:${
+  t.verificationStatus === "verified" ? "#d1fae5" :
+  t.verificationStatus === "demo" ? "#e5e7eb" :
+  "#fef3c7"
+}; color:${
+  t.verificationStatus === "verified" ? "#065f46" :
+  t.verificationStatus === "demo" ? "#374151" :
+  "#92400e"
+};">
+${safe(
   t.verificationStatus === "verified" ? "✓ Verified operator" :
   t.verificationStatus === "demo" ? "Demonstration record" :
   "Verification pending"
-)}</span>
+)}
+</span>
         <span class="tag">DATABASE</span>
       </div>
 
