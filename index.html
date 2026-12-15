@@ -439,6 +439,11 @@ ${safe(
   "Verification pending"
 )}
 </span>
+${t.verificationStatus === "pending" ? `
+  <small style="color:#92400e; display:block; margin-top:6px;">
+    This operator's details are awaiting independent verification.
+  </small>
+` : ""}
         <span class="tag">DATABASE</span>
       </div>
 
