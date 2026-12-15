@@ -399,12 +399,8 @@ function render(list) {
 }
   area.innerHTML = "";
 
-  if (!list.length) {
-    area.innerHTML = "<p>No matching routes found in the database.</p>";
-    return;
-  }
-if (list.length === 0) {
-  tripsArea.innerHTML = `
+if (!list.length) {
+  area.innerHTML = `
     <div style="padding:20px; text-align:center; border:1px solid #ddd; border-radius:10px;">
       <h3>No journeys found</h3>
       <p>Sorry, no matching journeys are available.</p>
