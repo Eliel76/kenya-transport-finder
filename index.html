@@ -461,6 +461,11 @@ ${safe(
         </div>
 
         <div class="route-line">Journey →</div>
+        <div style="font-size:12px; color:#555; margin-top:5px;">
+  ${t.stops && t.stops.length
+    ? `Via: ${t.stops.map(stop => safe(stop)).join(" → ")}`
+    : ""}
+</div>
 
         <div>
           <div class="time">${safe(t.arrive)}</div>
@@ -688,13 +693,15 @@ tripsArea.innerHTML = "<p>Searching database...</p>";
     operatorsResult,
     tripsResult,
     faresResult,
-    routeVerificationResult
+stopsResult,
+routeVerificationResult
   ] = await Promise.all([
     sbClient.from("routes").select("*"),
     sbClient.from("places").select("*"),
     sbClient.from("operators").select("*"),
     sbClient.from("scheduled_trips").select("*"),
     sbClient.from("fares").select("*"),
+   sbClient.from("stops").select("*"),
     sbClient.from("route_verification").select("*")
   ]);
 
@@ -719,6 +726,7 @@ console.log("Route verification data:", routeVerificationResult.data);
     const routes = routesResult.data || [];
     const places = placesResult.data || [];
    const routeVerifications = routeVerificationResult.data || [];
+   const stops = stopsResult.data || [];
     const operators = operatorsResult.data || [];
    const operatorSelect = document.getElementById("journeyOperator");
 
@@ -745,6 +753,10 @@ if (operatorSelect) {
       const origin = places.find(p => p.id === route.origin_id);
       const destination = places.find(p => p.id === route.destination_id);
       const operator = operators.find(o => o.id === route.operator_id);
+     const routeStops = stops
+  .filter(stop => String(stop.route_id) === String(route.id))
+  .sort((a, b) => a.stop_order - b.stop_order)
+  .map(stop => stop.name);
 const selectedOperator = document.getElementById("journeyOperator")?.value || "All";
 
 if (selectedOperator !== "All" &&
@@ -782,6 +794,7 @@ if (allRouteTrips.length === 0 && !travelDate) {
    verificationStatus: operator.verification_status,
    routeVerificationStatus: routeVerification?.verification_status || "pending",
    routeVerificationNote: routeVerification?.verification_note || "",
+   stops: routeStops,
     leave: "Not available",
     arrive: "Not available",
     price: "Not available",
@@ -808,6 +821,7 @@ else {
      verificationStatus: operator.verification_status,
      routeVerificationStatus: routeVerification?.verification_status || "pending",
      routeVerificationNote: routeVerification?.verification_note || "",
+     stops: routeStops,
       leave: trip.departure_time || "Not available",
       arrive: trip.arrival_time || "Not available",
       price: fare ? `${fare.currency} ${fare.amount}` : "Not available",
