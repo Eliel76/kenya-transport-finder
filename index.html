@@ -549,34 +549,35 @@ reportButton.addEventListener("click", () => {
 
   form.querySelector(".cancel-report").addEventListener("click", () => {
     form.remove();
-   form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const submitButton = form.querySelector('button[type="submit"]');
-  submitButton.disabled = true;
-  submitButton.textContent = "Submitting...";
-
-  const reportData = {
-    route_id: Number(reportButton.dataset.routeId),
-    report_type: form.elements.report_type.value,
-    description: form.elements.description.value.trim()
-  };
-
-  const { error } = await sbClient
-    .from("route_reports")
-    .insert([reportData]);
-
-  if (error) {
-    alert("Report could not be submitted. Please try again.");
-    submitButton.disabled = false;
-    submitButton.textContent = "Submit report";
-    return;
-  }
-
-  form.innerHTML = "<p>Thank you. Your report has been submitted for review.</p>";
-});
   });
-}
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    const reportData = {
+      route_id: Number(reportButton.dataset.routeId),
+      report_type: form.elements.report_type.value,
+      description: form.elements.description.value.trim()
+    };
+
+    const { error } = await sbClient
+      .from("route_reports")
+      .insert([reportData]);
+
+    if (error) {
+      alert("Report could not be submitted. Please try again.");
+      submitButton.disabled = false;
+      submitButton.textContent = "Submit report";
+      return;
+    }
+
+    form.innerHTML = "<p>Thank you. Your report has been submitted for review.</p>";
+  });
+});
     area.appendChild(card);
   });
 }
