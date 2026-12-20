@@ -448,19 +448,9 @@ ${safe(
   )}
 </span>
 
-${t.routeVerificationNote ? `
-  <small style="display:block; margin-top:6px; color:#555;">
-    Source: ${safe(t.routeVerificationNote).replace(
-      /(https?:\/\/[^\s&]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
-    )}
-  </small>
-` : ""}
-${t.verificationStatus === "pending" ? `
-  <small style="color:#92400e; display:block; margin-top:6px;">
-    This operator's details are awaiting independent verification.
-  </small>
-` : ""}
+<small class="route-source" style="display:block; margin-top:6px; color:#555;">
+  Source:
+</small>
         <span class="tag">DATABASE</span>
       </div>
 
@@ -485,7 +475,36 @@ ${t.verificationStatus === "pending" ? `
 
       <p class="muted">${safe(t.note || "")}</p>
     `;
+    const sourceElement = card.querySelector(".route-source");
 
+    if (sourceElement && t.routeVerificationNote) {
+      const note = t.routeVerificationNote;
+      const match = note.match(/https?:\/\/[^\s]+/);
+
+      sourceElement.textContent = "Source: ";
+
+      if (match) {
+        const url = match[0];
+
+        sourceElement.appendChild(
+          document.createTextNode(note.slice(0, match.index))
+        );
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        sourceElement.appendChild(link);
+
+        sourceElement.appendChild(
+          document.createTextNode(note.slice(match.index + url.length))
+        );
+      } else {
+        sourceElement.appendChild(document.createTextNode(note));
+      }
+    }
     area.appendChild(card);
   });
 }
