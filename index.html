@@ -447,7 +447,12 @@ ${safe(
       : "Operator-published · Awaiting independent verification"
   )}
 </span>
-</span>
+
+${t.routeVerificationNote ? `
+  <small style="display:block; margin-top:6px; color:#555;">
+    Source: ${safe(t.routeVerificationNote)}
+  </small>
+` : ""}
 ${t.verificationStatus === "pending" ? `
   <small style="color:#92400e; display:block; margin-top:6px;">
     This operator's details are awaiting independent verification.
@@ -752,6 +757,7 @@ if (allRouteTrips.length === 0 && !travelDate) {
     operator: operator.name,
    verificationStatus: operator.verification_status,
    routeVerificationStatus: routeVerification?.verification_status || "pending",
+   routeVerificationNote: routeVerification?.verification_note || "",
     leave: "Not available",
     arrive: "Not available",
     price: "Not available",
@@ -777,6 +783,7 @@ else {
       operator: operator.name,
      verificationStatus: operator.verification_status,
      routeVerificationStatus: routeVerification?.verification_status || "pending",
+     routeVerificationNote: routeVerification?.verification_note || "",
       leave: trip.departure_time || "Not available",
       arrive: trip.arrival_time || "Not available",
       price: fare ? `${fare.currency} ${fare.amount}` : "Not available",
