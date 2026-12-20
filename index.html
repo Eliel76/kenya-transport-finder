@@ -519,7 +519,42 @@ ${safe(
     area.appendChild(card);
   });
 }
+function openRouteReport(routeId) {
+  const reportType = prompt(
+    "What is wrong?\n1. Incorrect route\n2. Missing stops\n3. Incorrect operator\n4. Other"
+  );
 
+  const types = {
+    "1": "incorrect_route",
+    "2": "missing_stops",
+    "3": "incorrect_operator",
+    "4": "other"
+  };
+
+  if (!types[reportType]) return;
+
+  const description = prompt("Describe the problem (at least 10 characters):");
+
+  if (!description || description.trim().length < 10) {
+    alert("Please enter at least 10 characters.");
+    return;
+  }
+
+  sbClient
+    .from("route_reports")
+    .insert([{
+      route_id: Number(routeId),
+      report_type: types[reportType],
+      description: description.trim()
+    }])
+    .then(({ error }) => {
+      if (error) {
+        alert("Report could not be submitted. Please try again.");
+      } else {
+        alert("Thank you. Your report has been submitted for review.");
+      }
+    });
+}
 async function drawJourney(from, to, routeId) {
   const townCoordinates = {
     "Nairobi": [-1.2864, 36.8172],
