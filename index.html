@@ -682,6 +682,8 @@ tripsArea.innerHTML = "<p>Searching database...</p>";
   console.log("Scheduled trips:", tripsResult);
   console.log("Fares:", faresResult);
   console.log("Route verification:", routeVerificationResult);
+   console.log("Route verification error:", routeVerificationResult.error);
+console.log("Route verification data:", routeVerificationResult.data);
     const errors = [
       routesResult.error,
       placesResult.error,
