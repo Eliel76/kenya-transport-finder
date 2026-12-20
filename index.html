@@ -468,7 +468,7 @@ ${safe(
 </div>
 <button
   type="button"
-  onclick="openRouteReport(${t.routeId})">
+  class="report-route-btn">
   Report incorrect route
 </button>
 <button
@@ -520,7 +520,11 @@ ${safe(
         sourceElement.appendChild(document.createTextNode(note));
       }
     }
-   
+   const reportButton = card.querySelector(".report-route-btn");
+
+reportButton.addEventListener("click", () => {
+  openRouteReport(t.routeId);
+});
     area.appendChild(card);
   });
 }
