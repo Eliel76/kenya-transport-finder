@@ -438,6 +438,13 @@ ${safe(
   t.verificationStatus === "demo" ? "Demonstration record" :
   "Verification pending"
 )}
+<span class="tag" style="background:#fef3c7; color:#92400e; display:inline-block; margin-top:5px;">
+  ${safe(
+    t.routeVerificationStatus === "verified"
+      ? "✓ Verified route"
+      : "Route verification pending"
+  )}
+</span>
 </span>
 ${t.verificationStatus === "pending" ? `
   <small style="color:#92400e; display:block; margin-top:6px;">
@@ -646,19 +653,28 @@ const tripsArea = document.getElementById("trips");
 tripsArea.innerHTML = "<p>Searching database...</p>";
 
   try {
-    const [routesResult, placesResult, operatorsResult, tripsResult, faresResult] =
-      await Promise.all([
-        sbClient.from("routes").select("*"),
-        sbClient.from("places").select("*"),
-        sbClient.from("operators").select("*"),
-        sbClient.from("scheduled_trips").select("*"),
-        sbClient.from("fares").select("*")
-      ]);
-console.log("Routes:", routesResult);
-console.log("Places:", placesResult);
-console.log("Operators:", operatorsResult);
-console.log("Scheduled trips:", tripsResult);
-console.log("Fares:", faresResult);
+  const [
+    routesResult,
+    placesResult,
+    operatorsResult,
+    tripsResult,
+    faresResult,
+    routeVerificationResult
+  ] = await Promise.all([
+    sbClient.from("routes").select("*"),
+    sbClient.from("places").select("*"),
+    sbClient.from("operators").select("*"),
+    sbClient.from("scheduled_trips").select("*"),
+    sbClient.from("fares").select("*"),
+    sbClient.from("route_verification").select("*")
+  ]);
+
+  console.log("Routes:", routesResult);
+  console.log("Places:", placesResult);
+  console.log("Operators:", operatorsResult);
+  console.log("Scheduled trips:", tripsResult);
+  console.log("Fares:", faresResult);
+  console.log("Route verification:", routeVerificationResult);
     const errors = [
       routesResult.error,
       placesResult.error,
@@ -671,6 +687,7 @@ console.log("Fares:", faresResult);
 
     const routes = routesResult.data || [];
     const places = placesResult.data || [];
+   const routeVerifications = routeVerificationResult.data || [];
     const operators = operatorsResult.data || [];
    const operatorSelect = document.getElementById("journeyOperator");
 
@@ -722,6 +739,9 @@ const routeFares = fares.filter(f => f.route_id === route.id);
 
 // No schedule has ever been added for this route
 if (allRouteTrips.length === 0 && !travelDate) {
+ const routeVerification = routeVerifications.find(
+  item => String(item.route_id) === String(route.id)
+);
   list.push({
    routeId: route.id,
     mode: operator.transport_type,
@@ -729,6 +749,7 @@ if (allRouteTrips.length === 0 && !travelDate) {
     to: destination.name,
     operator: operator.name,
    verificationStatus: operator.verification_status,
+   routeVerificationStatus: routeVerification?.verification_status || "pending",
     leave: "Not available",
     arrive: "Not available",
     price: "Not available",
@@ -753,6 +774,7 @@ else {
       to: destination.name,
       operator: operator.name,
      verificationStatus: operator.verification_status,
+     routeVerificationStatus: routeVerification?.verification_status || "pending",
       leave: trip.departure_time || "Not available",
       arrive: trip.arrival_time || "Not available",
       price: fare ? `${fare.currency} ${fare.amount}` : "Not available",
