@@ -1134,7 +1134,118 @@ document.getElementById("date").value =
 
 connectDatabase();
 loadOperators();
- 
+ document.getElementById("adminLoginButton").addEventListener("click", async () => {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("adminMessage");
+
+  message.textContent = "Checking login...";
+
+  const { data, error } = await sbClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = "Login failed. Check your email and password.";
+    return;
+  }
+
+  const { data: isAdmin, error: adminError } =
+    await sbClient.rpc("is_route_admin");
+
+  if (adminError || !isAdmin) {
+    await sbClient.auth.signOut();
+    message.textContent = "Access denied. This account is not an administrator.";
+    return;
+  }
+
+  message.textContent = "Administrator login successful.";
+  document.getElementById("adminLoginButton").hidden = true;
+  document.getElementById("adminLogoutButton").hidden = false;
+
+  loadAdminReports();
+});
+
+async function loadAdminReports() {
+  const container = document.getElementById("adminReports");
+  container.textContent = "Loading reports...";
+
+  const { data, error } = await sbClient
+    .from("route_reports")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Could not load reports.";
+    return;
+  }
+
+  container.replaceChildren();
+
+  if (!data.length) {
+    container.textContent = "No reports submitted yet.";
+    return;
+  }
+
+  data.forEach(report => {
+    const card = document.createElement("div");
+    card.style.cssText = "border:1px solid #ccc; padding:12px; margin:12px 0; border-radius:8px;";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Report #" + report.id +
+      " | Route ID: " + report.route_id +
+      " | Type: " + report.report_type +
+      " | Status: " + report.status;
+
+    const description = document.createElement("p");
+    description.textContent = report.description;
+
+    const date = document.createElement("small");
+    date.textContent = new Date(report.created_at).toLocaleString();
+
+    const status = document.createElement("select");
+
+    ["pending", "reviewed", "resolved", "rejected"].forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      status.appendChild(option);
+    });
+
+    status.value = report.status;
+
+    const updateButton = document.createElement("button");
+    updateButton.textContent = "Update status";
+
+    updateButton.addEventListener("click", async () => {
+      const { error } = await sbClient
+        .from("route_reports")
+        .update({ status: status.value })
+        .eq("id", report.id);
+
+      if (error) {
+        alert("Could not update report status.");
+      } else {
+        alert("Report status updated.");
+        loadAdminReports();
+      }
+    });
+
+    card.append(details, description, date, document.createElement("br"), status, updateButton);
+    container.appendChild(card);
+  });
+}
+
+document.getElementById("adminLogoutButton").addEventListener("click", async () => {
+  await sbClient.auth.signOut();
+
+  document.getElementById("adminMessage").textContent = "You are logged out.";
+  document.getElementById("adminReports").replaceChildren();
+  document.getElementById("adminLoginButton").hidden = false;
+  document.getElementById("adminLogoutButton").hidden = true;
+});
 </script>
 
 </body>
