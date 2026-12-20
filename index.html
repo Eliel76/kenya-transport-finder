@@ -450,7 +450,10 @@ ${safe(
 
 ${t.routeVerificationNote ? `
   <small style="display:block; margin-top:6px; color:#555;">
-    Source: ${safe(t.routeVerificationNote)}
+    Source: ${safe(t.routeVerificationNote.replace(
+  /(https?:\/\/[^\s]+)/g,
+  '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+))}
   </small>
 ` : ""}
 ${t.verificationStatus === "pending" ? `
