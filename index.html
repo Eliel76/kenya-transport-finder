@@ -118,7 +118,36 @@ footer{padding:30px;text-align:center;background:#e7efeb;color:#63766d;font-size
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
  
 </head>
+<div style="text-align:center; margin:20px;">
+  <button
+    type="button"
+    onclick="document.getElementById('adminPanel').hidden = false;">
+    Admin Login
+  </button>
+</div>
 
+<section id="adminPanel" hidden
+  style="max-width:800px; margin:20px auto; padding:20px; border:1px solid #ccc; border-radius:10px;">
+
+  <h2>Administrator Login</h2>
+
+  <label for="adminEmail">Email address</label>
+  <input id="adminEmail" type="email"
+    placeholder="Admin email"
+    style="display:block; width:100%; padding:10px; margin:8px 0;">
+
+  <label for="adminPassword">Password</label>
+  <input id="adminPassword" type="password"
+    placeholder="Password"
+    style="display:block; width:100%; padding:10px; margin:8px 0;">
+
+  <button type="button" id="adminLoginButton">Log in</button>
+  <button type="button" id="adminLogoutButton" hidden>Log out</button>
+
+  <p id="adminMessage"></p>
+
+  <div id="adminReports"></div>
+</section>
 <body>
 
 <header>
@@ -1105,6 +1134,7 @@ document.getElementById("date").value =
 
 connectDatabase();
 loadOperators();
+ 
 </script>
 
 </body>
