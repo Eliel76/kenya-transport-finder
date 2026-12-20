@@ -515,69 +515,7 @@ ${safe(
         sourceElement.appendChild(document.createTextNode(note));
       }
     }
-   const reportButton = card.querySelector(".report-route-btn");
-
-reportButton.addEventListener("click", () => {
-  if (card.querySelector(".route-report-form")) return;
-
-  const form = document.createElement("form");
-  form.className = "route-report-form";
-
-  form.innerHTML = `
-    <label>What is wrong with this route?</label>
-
-    <select name="report_type" required>
-      <option value="">Choose a problem</option>
-      <option value="incorrect_route">Incorrect route</option>
-      <option value="missing_stops">Missing stops</option>
-      <option value="incorrect_operator">Incorrect operator</option>
-      <option value="other">Other</option>
-    </select>
-
-    <textarea
-      name="description"
-      placeholder="Describe the problem (at least 10 characters)"
-      minlength="10"
-      maxlength="1000"
-      required></textarea>
-
-    <button type="submit">Submit report</button>
-    <button type="button" class="cancel-report">Cancel</button>
-  `;
-
-  reportButton.after(form);
-
-  form.querySelector(".cancel-report").addEventListener("click", () => {
-    form.remove();
-  });
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const submitButton = form.querySelector('button[type="submit"]');
-    submitButton.disabled = true;
-    submitButton.textContent = "Submitting...";
-
-    const reportData = {
-      route_id: Number(reportButton.dataset.routeId),
-      report_type: form.elements.report_type.value,
-      description: form.elements.description.value.trim()
-    };
-
-    const { error } = await sbClient
-      .from("route_reports")
-      .insert([reportData]);
-
-    if (error) {
-      alert("Report could not be submitted. Please try again.");
-      submitButton.disabled = false;
-      submitButton.textContent = "Submit report";
-      return;
-    }
-
-    form.innerHTML = "<p>Thank you. Your report has been submitted for review.</p>";
-  });
-});
+   
     area.appendChild(card);
   });
 }
