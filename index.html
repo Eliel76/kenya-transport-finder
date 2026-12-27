@@ -1180,7 +1180,37 @@ async function loadAdminReports() {
     container.textContent = "Could not load reports.";
     return;
   }
+const total = data.length;
+const pending = data.filter(r => r.status === "pending").length;
+const reviewed = data.filter(r => r.status === "reviewed").length;
+const resolved = data.filter(r => r.status === "resolved").length;
 
+const summary = document.createElement("div");
+summary.style.cssText =
+  "display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:15px 0;";
+
+[
+  ["Total reports", total],
+  ["Pending", pending],
+  ["Reviewed", reviewed],
+  ["Resolved", resolved]
+].forEach(([label, count]) => {
+  const box = document.createElement("div");
+  box.style.cssText =
+    "padding:15px; background:#f1f3f5; border-radius:8px; text-align:center;";
+
+  const heading = document.createElement("strong");
+  heading.textContent = label;
+
+  const number = document.createElement("div");
+  number.style.cssText = "font-size:24px; font-weight:bold;";
+  number.textContent = count;
+
+  box.append(heading, number);
+  summary.appendChild(box);
+});
+
+container.appendChild(summary);
   container.replaceChildren();
 
   if (!data.length) {
